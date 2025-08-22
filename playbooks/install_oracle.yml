@@ -1,0 +1,34 @@
+- name: Install Oracle 19c
+  hosts: oracle
+  become: yes
+  vars_files:
+    - ../vars/oracle_vars.yml
+  tasks:
+    - name: Unpack Oracle binaries
+      unarchive:
+        src: ../files/LINUX.X64_193000_db_home.zip
+        dest: "{{ oracle_home }}"
+        remote_src: no
+        owner: oracle
+        group: oinstall
+
+    - name: Generate response file
+      template:
+        src: ../templates/db_install.rsp.j2
+        dest: "{{ oracle_home }}/db_install.rsp"
+        owner: oracle
+        group: oinstall
+
+    - name: Run Oracle installer (software only)
+      become_user: oracle
+      shell: |
+        {{ oracle_home }}/runInstaller -silent -ignorePrereq -waitforcompletion         -responseFile {{ oracle_home }}/db_install.rsp
+      args:
+        chdir: "{{ oracle_home }}"
+      register: install_result
+      failed_when: "'Successfully Setup Software' not in install_result.stdout"
+
+    - name: Run root scripts
+      shell: |
+        /u01/app/oraInventory/orainstRoot.sh
+        {{ oracle_home }}/root.sh

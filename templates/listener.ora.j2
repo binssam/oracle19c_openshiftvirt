@@ -1,0 +1,7 @@
+# Sample listener.ora template
+LISTENER =
+  (DESCRIPTION_LIST =
+    (DESCRIPTION =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = {{ ansible_host }})(PORT = 1521))
+    )
+  )

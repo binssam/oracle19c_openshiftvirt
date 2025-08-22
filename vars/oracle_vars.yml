@@ -1,0 +1,5 @@
+oracle_base: /u01/app/oracle
+oracle_home: "{{ oracle_base }}/product/19.0.0/dbhome_1"
+oracle_sid: ORCL
+oracle_pdb: PDB1
+oracle_password: Oracle123
